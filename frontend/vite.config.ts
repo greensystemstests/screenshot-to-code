@@ -2,7 +2,6 @@ import path from "path";
 import { defineConfig, loadEnv } from "vite";
 import checker from "vite-plugin-checker";
 import react from "@vitejs/plugin-react";
-import { createHtmlPlugin } from "vite-plugin-html";
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
@@ -29,15 +28,20 @@ export default ({ mode }) => {
       checker({ 
         typescript: true
       }),
-      createHtmlPlugin({
-        inject: {
-          data: {
-            injectHead: process.env.VITE_IS_DEPLOYED
-              ? '<script defer="" data-domain="screenshottocode.com" src="https://plausible.io/js/script.js"></script>'
-              : "",
-          },
+      {
+        // Fills the injectHead placeholder in index.html.
+        name: "inject-head",
+        transformIndexHtml: {
+          order: "pre",
+          handler: (html) =>
+            html.replace(
+              "<%- injectHead %>",
+              process.env.VITE_IS_DEPLOYED
+                ? '<script defer="" data-domain="screenshottocode.com" src="https://plausible.io/js/script.js"></script>'
+                : ""
+            ),
         },
-      }),
+      },
     ],
     resolve: {
       alias: {
